@@ -39,6 +39,7 @@ Requires Node.js:
 node --test game.test.js
 ```
 
-## Credits
+## License & Credits
 
+- Code & artwork: [MIT License](LICENSE).
 - Bundled typography: [Barlow](https://github.com/jpt/barlow) (SIL Open Font License 1.1; licenses included in `fonts/`).
