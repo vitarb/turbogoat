@@ -87,7 +87,7 @@ function hud(c, s, demo, best) {
   drawEmblem(c, s.d, s.t);
   c.restore();
   text(c, Math.floor(p * 100) + '%', 852, 66, 42, 'white', 'left');
-  text(c, s.t.toFixed(2) + ' s', 1136, 70, 51, 'white', 'right');
+  text(c, s.t.toFixed(2) + ' s', 1076, 70, 51, 'white', 'right');
   text(c, demo ? 'DEMO' : 'BEST  ' + best, 40, 683, 35, 'white', 'left');
   text(c, 'TURBO', 464, 685, 40, s.turbo ? cyan : gold, 'right');
   for (let i = 0; i < CHARGE_TARGET; i++) {
@@ -104,11 +104,38 @@ function hud(c, s, demo, best) {
   } else text(c, s.charge + '/' + CHARGE_TARGET, 845, 685, 35, 'white', 'left');
 }
 
-export function render(c, s, titleTime, lift, demo, effects, best) {
+export function render(c, s, titleTime, lift, demo, effects, best, fxTime = null) {
   const title = titleTime !== null;
   const d = title ? titleTime * 110 : s.d;
-  const t = title ? titleTime : s.t;
+  const t = title ? titleTime : (fxTime ?? s.t);
   const turbo = !title && s.turbo > 0;
+
+  let shakeX = 0,
+    shakeY = 0,
+    hitFlash = 0;
+  if (!title) {
+    for (const { kind, time } of effects) {
+      const age = t - time;
+      if (age < 0) continue;
+      if (kind === 'hit' && age < 0.24) {
+        const amp = (1 - age / 0.24) * 9;
+        shakeX += Math.sin(age * 95) * amp;
+        shakeY += Math.cos(age * 115) * amp * 0.7;
+        if (age < 0.18) hitFlash = Math.max(hitFlash, 0.18 - age);
+      } else if (kind === 'smash' && age < 0.16) {
+        const amp = (1 - age / 0.16) * 5.5;
+        shakeX += Math.cos(age * 110) * amp;
+        shakeY += Math.sin(age * 130) * amp * 0.6;
+      }
+    }
+  }
+
+  c.save();
+  if (shakeX || shakeY) {
+    c.translate(640 + shakeX, 360 + shakeY);
+    c.scale(1.016, 1.016);
+    c.translate(-640, -360);
+  }
   drawSky(c, d, t);
   drawClouds(c, d, t);
   drawPeaks(c, d, t);
@@ -126,6 +153,7 @@ export function render(c, s, titleTime, lift, demo, effects, best) {
   c.fillRect(0, 623, 1280, 97);
   if (title) {
     rider(c, 948, 306 + Math.sin(t * 2.7) * 14, t, -0.21 + 0.04 * Math.cos(t * 2), 3.6, 1, false);
+    c.restore();
     return;
   }
   const left = d - playerX;
@@ -162,8 +190,14 @@ export function render(c, s, titleTime, lift, demo, effects, best) {
   c.clip();
   for (const { kind, x, y, time } of effects) {
     const age = t - time;
+    if (age < 0 || age > 0.6) continue;
     if (kind === 'turbo') {
-      text(c, 'TURBO!', playerX + 18, s.y < 205 ? s.y + 90 : s.y - 75, 46, cyan);
+      const alpha = Math.max(0, 1 - age / 0.6);
+      const anchorY = Math.max(185, Math.min(505, y < 220 ? y + 85 : y - 70));
+      c.save();
+      c.globalAlpha = alpha;
+      text(c, 'TURBO!', playerX + 18, anchorY - age * 65, 46, cyan);
+      c.restore();
       continue;
     }
     c.save();
@@ -171,16 +205,20 @@ export function render(c, s, titleTime, lift, demo, effects, best) {
     const scale = kind === 'bolt' ? 0.68 : 0.82;
     c.scale(scale, scale);
     drawBurst(c, age, kind, x);
-    if (kind === 'smash') text(c, '+' + SMASH_SCORE, 0, -90 - age * 80, 50, cyan);
-    c.restore();
-    if (kind === 'hit' && age < 0.18) {
-      c.fillStyle = 'rgba(255,42,75,' + (0.18 - age) + ')';
-      c.fillRect(0, 0, 1280, 720);
+    if (kind === 'smash') {
+      c.globalAlpha = Math.max(0, 1 - age / 0.6);
+      text(c, '+' + SMASH_SCORE, 0, -90 - age * 80, 50, cyan);
     }
+    c.restore();
   }
   c.restore();
   if (s.immune && Math.sin(t * 32) > 0) c.globalAlpha = 0.44;
   rider(c, playerX, s.y, t, s.vy * 0.00055, 1, lift, turbo);
   c.globalAlpha = 1;
+  c.restore();
+  if (hitFlash > 0) {
+    c.fillStyle = 'rgba(255,42,75,' + hitFlash + ')';
+    c.fillRect(0, 0, 1280, 720);
+  }
   hud(c, s, demo, best);
 }

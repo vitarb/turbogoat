@@ -142,22 +142,49 @@ h2 {
     3.4cqw Race,
     sans-serif;
   margin-top: 3.2cqw;
-  text-transform: uppercase;
 }
 #result .actions {
   justify-content: center;
   margin-top: 2.4cqw;
 }
-#pause {
+#result button:not(:first-child) {
+  background: #2b2459;
+  border-color: #8f86cc;
+  box-shadow: 0 0.42cqw #120e2e;
+}
+#result button:not(:first-child):hover,
+#result button:not(:first-child):focus-visible {
+  background: var(--cream);
+  border-color: var(--ink);
+  color: var(--ink);
+}
+#pause,
+#mute {
   position: absolute;
   top: 3.6%;
-  right: 2.4%;
   width: 4.4cqw;
   height: 4.4cqw;
   padding: 0;
   border-radius: 50%;
   transform: none;
   box-shadow: none;
+  display: grid;
+  place-items: center;
+  background: var(--ink);
+  color: white;
+}
+#pause {
+  right: 2.4%;
+}
+#mute {
+  right: 7.7%;
+}
+#mute:has(+ #pause[hidden]) {
+  right: 2.4%;
+}
+#mute::before,
+#pause::before {
+  content: none;
 }
 #pause::after {
   content: '';
@@ -166,6 +193,11 @@ h2 {
   height: 1.6cqw;
   margin: auto;
   border-inline: 0.49cqw solid;
+}
+#mute svg {
+  width: 2.1cqw;
+  height: 2.1cqw;
+  display: block;
 }
 [hidden] {
   display: none !important;
@@ -177,4 +209,14 @@ h2 {
   margin-top: 0.7cqw;
   white-space: pre;
   color: var(--gold);
+}
+@media (max-aspect-ratio: 4/3) {
+  #tips {
+    font-size: 2.25cqw;
+    gap: 3.2cqw;
+  }
+  button {
+    font-size: 2.9cqw;
+    padding: 1.25cqw 2.5cqw 1.45cqw;
+  }
 }

@@ -83,7 +83,7 @@ export function drawBurst(c, age, type, seed) {
   const s = Math.floor(seed * 997) >>> 0;
   const drift = 130;
   const clock = age;
-  const u = age / DURATION;
+  const u = clamp(age / DURATION, 0, 1);
   const fade = Math.pow(1 - u, 1.2); // 1 -> 0 across the life
   const popT = clamp(age / 0.1, 0, 1);
   const pop = 1 - Math.pow(1 - popT, 3); // fast ease-out attack

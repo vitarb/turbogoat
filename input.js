@@ -26,6 +26,10 @@ export function bindInput(canvas, actions) {
         break;
       case 'KeyR':
         if (!e.repeat) actions.restart();
+        break;
+      case 'KeyM':
+        if (!e.repeat && actions.mute) actions.mute();
+        break;
     }
   });
   window.addEventListener('keyup', (e) => release(e.code));

@@ -91,10 +91,10 @@ export function drawFinish(c, t) {
     // sign
     c.textAlign = 'center';
     c.textBaseline = 'middle';
-    c.font = "700 11px 'Arial Black', Arial, Helvetica, sans-serif";
+    c.font = "700 11px Label, 'Arial Black', Arial, Helvetica, sans-serif";
     c.fillStyle = INDIGO;
     c.fillText('TURBOGOAT', cx, by + 31);
-    c.font = "900 38px 'Arial Black', Arial, Helvetica, sans-serif";
+    c.font = "900 38px Display, 'Arial Black', Arial, Helvetica, sans-serif";
     c.lineWidth = 6; c.strokeStyle = INDIGO;
     c.strokeText('FINISH', cx, by + 58);
     c.fillStyle = CORAL;
