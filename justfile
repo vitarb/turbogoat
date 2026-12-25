@@ -21,9 +21,9 @@ play port="8000":
     done
     echo "TurboGoat running at $url (Ctrl-C to stop)"
     if command -v xdg-open >/dev/null 2>&1; then
-        xdg-open "$url" >/dev/null 2>&1 || true
+        xdg-open "$url" </dev/null >/dev/null 2>&1 &
     elif command -v open >/dev/null 2>&1; then
-        open "$url" >/dev/null 2>&1 || true
+        open "$url" </dev/null >/dev/null 2>&1 &
     fi
     wait "$server_pid"
 
