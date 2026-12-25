@@ -23,7 +23,13 @@ Hold to fire the rocket and climb, release to dive, collect **6 lightning bolts*
 
 ## Run Locally
 
-Serve the repository over HTTP (ES modules require a local server):
+With [just](https://github.com/casey/just):
+
+```bash
+just play
+```
+
+Or serve directly over HTTP (ES modules require a local server):
 
 ```bash
 python3 -m http.server 8000
@@ -36,7 +42,7 @@ Then open `http://localhost:8000`.
 Requires Node.js:
 
 ```bash
-node --test game.test.js
+just test   # or: node --test game.test.js
 ```
 
 ## License & Credits
